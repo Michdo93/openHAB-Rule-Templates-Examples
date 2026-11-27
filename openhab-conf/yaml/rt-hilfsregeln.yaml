@@ -1,0 +1,39 @@
+version: 1
+
+# Hilfsregeln für das Labor im Buch "openHAB Rule Templates"
+rules:
+  rt-alarm-melden:
+    label: Alarm melden (Labor)
+    description: Wird vom Threshold Alert aufgerufen und schreibt die Meldung ins Log.
+    tags:
+      - Labor
+    actions:
+      - id: melden
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            const art = isAlerting ? 'ALARM' : 'ENTWARNUNG';
+            const text = art + ': ' + alertItem + ' = ' + alertState
+                       + ' (alarmierend: ' + threshItems + ')';
+            console.info(text);
+            items.RT_Alarmmeldung.postUpdate(text);
+
+  rt-pruefregel:
+    label: Prüfregel für Delay Start (Labor)
+    description: Zählt alle zehn Sekunden hoch, solange die Regel aktiv ist.
+    tags:
+      - Labor
+    triggers:
+      - id: alle_10_sekunden
+        type: timer.GenericCronTrigger
+        config:
+          cronExpression: 0/10 * * * * ? *
+    actions:
+      - id: zaehlen
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            const n = items.RT_Startzaehler.numericState ?? 0;
+            items.RT_Startzaehler.postUpdate(n + 1);

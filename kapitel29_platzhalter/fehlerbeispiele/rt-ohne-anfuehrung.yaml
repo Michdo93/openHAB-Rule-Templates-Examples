@@ -1,0 +1,14 @@
+version: 1
+
+ruleTemplates:
+  rt-ohne-anfuehrung:
+    label: Platzhalter ohne Anführungszeichen
+    configDescriptions:
+      lampe:
+        type: TEXT
+        context: item
+    triggers:
+      - id: t
+        type: core.ItemStateChangeTrigger
+        config:
+          itemName: {{lampe}}

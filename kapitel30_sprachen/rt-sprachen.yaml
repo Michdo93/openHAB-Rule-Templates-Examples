@@ -1,0 +1,31 @@
+version: 1
+
+ruleTemplates:
+  rt-sprachen:
+    label: Ein Text in drei Sprachen
+    configDescriptions:
+      text:
+        label: Text
+        description: Ein freier Text, der in das Skript eingesetzt wird
+        type: TEXT
+        required: true
+    actions:
+      - id: js
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            console.info('JS: ' + String.raw`{{text}}`);
+      - id: py
+        type: script.ScriptAction
+        config:
+          type: application/x-python3
+          script: |
+            from openhab import logger
+            logger.info('Python: ' + r"""{{text}}""")
+      - id: dsl
+        type: script.ScriptAction
+        config:
+          type: application/vnd.openhab.dsl.rule
+          script: |
+            logInfo("rt-sprachen", "DSL: {{text}}")

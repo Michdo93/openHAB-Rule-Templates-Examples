@@ -1,0 +1,19 @@
+version: 1
+
+# Ausgangsfassung für den Versuch in Kapitel 36
+ruleTemplates:
+  rt-pflege:
+    label: Pflege-Versuch
+    configDescriptions:
+      lampe:
+        label: Lampe
+        type: TEXT
+        context: item
+        required: true
+    actions:
+      - id: a
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            console.info('Version 1: {{lampe}}');

@@ -1,0 +1,20 @@
+version: 1
+
+ruleTemplates:
+  rt-tippfehler:
+    label: Platzhalter mit Tippfehler
+    configDescriptions:
+      lampe:
+        type: TEXT
+        context: item
+        required: true
+      dauer:
+        type: INTEGER
+        default: "30"
+    actions:
+      - id: a
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            console.info('{{lampe}} wartet {{duaer}} Sekunden');

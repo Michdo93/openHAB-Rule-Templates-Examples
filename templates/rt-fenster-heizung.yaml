@@ -1,0 +1,135 @@
+version: 1
+
+ruleTemplates:
+  rt-fenster-heizung:
+    label: Fenster offen – Heizung absenken
+    description: >-
+      Senkt die Solltemperatur ab, sobald ein Fenster der Gruppe länger als die
+      Verzögerung offen steht, und stellt den alten Wert wieder her, wenn alle
+      Fenster geschlossen sind. Manuell gestartet prüft die Regel ihre
+      Konfiguration. Benötigt JavaScript Scripting. Version 1.1
+    tags:
+      - RT-Buch
+      - Version_1.1
+    configDescriptions:
+      fenster:
+        label: Fenstergruppe
+        description: Group-Item, dessen Mitglieder die Fensterkontakte sind
+        type: TEXT
+        context: item
+        filterCriteria:
+          - name: type
+            value: Group
+        required: true
+      sollwert:
+        label: Solltemperatur
+        description: Number:Temperature-Item des Thermostats
+        type: TEXT
+        context: item
+        filterCriteria:
+          - name: type
+            value: Number:Temperature
+        required: true
+      absenkung:
+        label: Absenktemperatur
+        description: Temperatur bei offenem Fenster in °C
+        type: DECIMAL
+        default: "12"
+        required: true
+      verzoegerung:
+        label: Verzögerung
+        description: So lange (in Sekunden) muss ein Fenster offen sein
+        type: INTEGER
+        min: 0
+        max: 3600
+        default: "60"
+        required: true
+    triggers:
+      - id: fenster_geaendert
+        label: Ein Fenster der Gruppe hat sich geändert
+        type: core.GroupStateChangeTrigger
+        config:
+          groupName: "{{fenster}}"
+    actions:
+      - id: heizung_anpassen
+        label: Heizung absenken oder zurückstellen
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            // Parameter einmal oben einsammeln
+            const FENSTER = '{{fenster}}';
+            const SOLL = '{{sollwert}}';
+            const ABSENKUNG = Quantity('{{absenkung}} °C');
+            const VERZOEGERUNG = 'PT{{verzoegerung}}S';
+            const VERSION = '1.1';
+            const MERKER = 'rtFensterHeizung';   // Metadaten-Namensraum am Sollwert
+
+            console.loggerName = 'org.openhab.automation.rt-fenster-heizung.' + ruleUID;
+
+            // Prüft die Parameter; liefert eine Liste von Fehlern
+            function pruefen() {
+              const fehler = [];
+              const gruppe = items.getItem(FENSTER, true);
+              if (gruppe === null) {
+                fehler.push(FENSTER + ' existiert nicht');
+              } else if (!gruppe.type.startsWith('Group')) {
+                fehler.push(FENSTER + ' ist keine Gruppe, sondern ' + gruppe.type);
+              } else if (gruppe.members.length === 0) {
+                fehler.push(FENSTER + ' hat keine Mitglieder');
+              } else {
+                gruppe.members.filter(i => !i.type.startsWith('Contact'))
+                  .forEach(i => fehler.push(i.name + ' ist kein Contact-Item'));
+              }
+              const soll = items.getItem(SOLL, true);
+              if (soll === null) {
+                fehler.push(SOLL + ' existiert nicht');
+              } else if (soll.quantityState === null) {
+                fehler.push(SOLL + ' hat keinen Temperaturwert (' + soll.state + ')');
+              }
+              return fehler;
+            }
+
+            if (this.event === undefined || event.eventName == 'ExecutionEvent') {
+              // Von Hand gestartet: nur die Konfiguration prüfen
+              const fehler = pruefen();
+              fehler.forEach(f => console.warn('Konfiguration: ' + f));
+              if (fehler.length === 0) {
+                console.info('Version ' + VERSION + ': Konfiguration in Ordnung');
+              }
+            } else {
+              const offen = items[FENSTER].members.filter(i => i.state == 'OPEN');
+              const timer = cache.private.get('timer');
+
+              if (offen.length > 0) {
+                if (timer === null && items[SOLL].getMetadata(MERKER) === null) {
+                  const namen = offen.map(i => i.name).join(', ');
+                  console.info(namen + ' offen, warte ' + VERZOEGERUNG);
+                  cache.private.put('timer', actions.ScriptExecution.createTimer(
+                    time.toZDT(VERZOEGERUNG), () => {
+                      cache.private.remove('timer');
+                      const alt = items[SOLL].quantityState;
+                      if (alt === null) {
+                        console.warn(SOLL + ' hat keinen Temperaturwert, nichts geändert');
+                        return;
+                      }
+                      // in Metadaten merken: übersteht Neustart und Regenerieren
+                      items[SOLL].replaceMetadata(MERKER, alt.toString());
+                      console.info('Absenken von ' + alt + ' auf ' + ABSENKUNG);
+                      items[SOLL].sendCommand(ABSENKUNG);
+                    }));
+                }
+              } else {
+                if (timer !== null) {
+                  timer.cancel();
+                  cache.private.remove('timer');
+                  console.info('Alle Fenster wieder zu, bevor abgesenkt wurde');
+                }
+                const gemerkt = items[SOLL].getMetadata(MERKER);
+                if (gemerkt !== null) {
+                  items[SOLL].removeMetadata(MERKER);
+                  console.info('Alle Fenster zu, stelle ' + gemerkt.value + ' wieder her');
+                  items[SOLL].sendCommand(gemerkt.value);
+                }
+              }
+            }

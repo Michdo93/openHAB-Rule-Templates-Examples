@@ -1,0 +1,61 @@
+version: 1
+
+ruleTemplates:
+  rt-licht-nachlauf:
+    label: Licht mit Nachlauf
+    description: >-
+      Schaltet ein Licht bei Bewegung ein und nach der Nachlaufzeit wieder aus.
+      Jede neue Bewegung verlängert den Nachlauf. Skript in Rules DSL. Version 1.0
+    tags:
+      - RT-Buch
+      - Version_1.0
+    configDescriptions:
+      bewegung:
+        label: Bewegungsmelder
+        description: Switch-Item, das bei Bewegung ON gemeldet bekommt
+        type: TEXT
+        context: item
+        filterCriteria:
+          - name: type
+            value: Switch
+        required: true
+      licht:
+        label: Licht
+        description: Item, das ein- und ausgeschaltet wird (Switch oder Dimmer)
+        type: TEXT
+        context: item
+        required: true
+      nachlauf:
+        label: Nachlauf
+        description: Nachlaufzeit in Sekunden
+        type: INTEGER
+        min: 5
+        default: "120"
+        required: true
+    triggers:
+      - id: bewegung_erkannt
+        type: core.ItemStateUpdateTrigger
+        config:
+          itemName: "{{bewegung}}"
+          state: "ON"
+    actions:
+      - id: licht_schalten
+        type: script.ScriptAction
+        config:
+          type: application/vnd.openhab.dsl.rule
+          script: |
+            val nachlauf = {{nachlauf}}
+            if ({{licht}}.state != ON) {
+                {{licht}}.sendCommand(ON)
+            }
+            val Timer alt = privateCache.get("timer") as Timer
+            if (alt !== null && !alt.hasTerminated) {
+                alt.reschedule(now.plusSeconds(nachlauf))
+                logInfo("rt-licht-nachlauf", "Nachlauf für {{licht}} verlängert")
+            } else {
+                logInfo("rt-licht-nachlauf", "{{licht}} an, aus in " + nachlauf + " s")
+                privateCache.put("timer", createTimer(now.plusSeconds(nachlauf), [ |
+                    {{licht}}.sendCommand(OFF)
+                    logInfo("rt-licht-nachlauf", "Nachlauf abgelaufen, {{licht}} aus")
+                ]))
+            }

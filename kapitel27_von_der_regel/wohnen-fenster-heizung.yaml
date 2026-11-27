@@ -1,0 +1,55 @@
+version: 1
+
+# Ausgangspunkt: eine Regel mit festen Namen für den Wohnbereich
+rules:
+  wohnen-fenster-heizung:
+    label: Wohnbereich – Fenster offen, Heizung absenken
+    triggers:
+      - id: fenster_geaendert
+        label: Ein Fenster der Gruppe hat sich geändert
+        type: core.GroupStateChangeTrigger
+        config:
+          groupName: gRT_Fenster_Wohnen
+    actions:
+      - id: heizung_anpassen
+        label: Heizung absenken oder zurückstellen
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            // Feste Werte für den Wohnbereich
+            const FENSTER = 'gRT_Fenster_Wohnen';
+            const SOLL = 'RT_Soll_Wohnen';
+            const ABSENKUNG = Quantity('12 °C');
+            const VERZOEGERUNG = 'PT5S';
+
+            console.loggerName = 'org.openhab.automation.' + ruleUID;
+
+            const offen = items[FENSTER].members.filter(i => i.state == 'OPEN');
+            const timer = cache.private.get('timer');
+
+            if (offen.length > 0) {
+              if (timer === null && !cache.private.exists('gemerkt')) {
+                const namen = offen.map(i => i.name).join(', ');
+                console.info(namen + ' offen, warte ' + VERZOEGERUNG);
+                cache.private.put('timer', actions.ScriptExecution.createTimer(
+                  time.toZDT(VERZOEGERUNG), () => {
+                    cache.private.remove('timer');
+                    const alt = items[SOLL].quantityState;
+                    cache.private.put('gemerkt', alt.toString());
+                    console.info('Absenken von ' + alt + ' auf ' + ABSENKUNG);
+                    items[SOLL].sendCommand(ABSENKUNG);
+                  }));
+              }
+            } else {
+              if (timer !== null) {
+                timer.cancel();
+                cache.private.remove('timer');
+                console.info('Alle Fenster wieder zu, bevor abgesenkt wurde');
+              }
+              const gemerkt = cache.private.remove('gemerkt');
+              if (gemerkt !== null) {
+                console.info('Alle Fenster zu, stelle ' + gemerkt + ' wieder her');
+                items[SOLL].sendCommand(gemerkt);
+              }
+            }

@@ -1,0 +1,96 @@
+// Labor-Items für das Buch "openHAB Rule Templates"
+// Alle Namen beginnen mit RT_ bzw. gRT_, damit sie sich von anderen Items abheben.
+
+// ---------- Debounce (Kapitel Debounce) ----------
+Group  gRT_Debounce        "Rohwerte zum Entprellen"
+Switch RT_Bewegung_Roh     "Bewegung Flur (roh)"      (gRT_Debounce)
+       { debounce="RT_Bewegung"[timeout="PT5S", states="OFF"] }
+Switch RT_Bewegung         "Bewegung Flur (entprellt)"
+Contact RT_Tuer_Roh        "Haustür (roh)"            (gRT_Debounce)
+       { debounce="RT_Tuer"[timeout="PT3S"] }
+Contact RT_Tuer            "Haustür (entprellt)"
+Number RT_Pegel_Roh        "Wasserstand Zisterne (roh) [%d cm]" (gRT_Debounce)
+       { debounce="RT_Pegel"[timeout="PT3S"] }
+Number RT_Pegel            "Wasserstand Zisterne (entprellt) [%d cm]"
+
+// ---------- Time Based State Machine ----------
+String   RT_Tageszeit      "Tageszeit [%s]"
+Group:DateTime gRT_Tageszeiten "Beginn der Tageszeiten"
+DateTime RT_TZ_Nacht       "Beginn Nacht"   (gRT_Tageszeiten)
+         { tsm="NACHT"[type="default"] }
+DateTime RT_TZ_Morgen      "Beginn Morgen"  (gRT_Tageszeiten)
+         { tsm="MORGEN"[type="default"] }
+DateTime RT_TZ_Tag         "Beginn Tag"     (gRT_Tageszeiten)
+         { tsm="TAG"[type="default"] }
+DateTime RT_TZ_Abend       "Beginn Abend"   (gRT_Tageszeiten)
+         { tsm="ABEND"[type="default"] }
+DateTime RT_TZ_Wochenende  "Morgen am Wochenende" (gRT_Tageszeiten)
+         { tsm="MORGEN"[type="weekend"] }
+
+// ---------- Threshold Alert ----------
+Group:Number:Temperature gRT_Kuehlung "Kühlgeräte"
+Number:Temperature RT_Temp_Kuehlschrank "Kühlschrank [%.1f %unit%]" (gRT_Kuehlung)
+       { unit="°C", thresholdAlert=""[alertDelay="PT10S", remPeriod="PT20S"] }
+Number:Temperature RT_Temp_Gefrierschrank "Gefrierschrank [%.1f %unit%]" (gRT_Kuehlung)
+       { unit="°C" }
+String RT_Alarmmeldung     "Letzte Alarmmeldung [%s]"
+
+// ---------- Meter Reading ----------
+Number:Energy RT_Zaehler_Roh    "Zähler (setzt sich zurück) [%.2f kWh]" { unit="kWh" }
+Number:Energy RT_Zaehler_Gesamt "Zähler gesamt [%.2f kWh]"             { unit="kWh" }
+Number        RT_Impulse_Roh    "Impulse (roh) [%d]"
+Number        RT_Impulse_Gesamt "Impulse gesamt [%d]"
+
+// ---------- Expire Updater / Restart Expire ----------
+Switch RT_Licht_Keller     "Kellerlicht" { expire="0h3m0s,command=OFF" }
+Switch RT_Pumpe            "Zirkulationspumpe"
+       { expire="0h2m0s,command=OFF"[ignoreStateUpdates="true"] }
+
+// ---------- Delay Start ----------
+Number RT_Startzaehler     "Aufrufe der Prüfregel [%d]"
+
+// ---------- Last Shutdown ----------
+DateTime RT_Letztes_Herunterfahren "Zuletzt heruntergefahren [%1$tF %1$tT]"
+
+// ---------- Presence Simulation ----------
+Switch RT_Anwesend         "Jemand ist zu Hause"
+Group  gRT_Simulation      "Simulierte Lichter"
+Switch RT_Sim_Wohnzimmer   "Licht Wohnzimmer (Simulation)" (gRT_Simulation)
+Switch RT_Sim_Kueche       "Licht Küche (Simulation)"      (gRT_Simulation)
+Dimmer RT_Sim_Schlafzimmer "Licht Schlafzimmer (Simulation)" (gRT_Simulation)
+
+// ---------- Upgrade Check ----------
+String RT_Version_Aktuell  "Installierte Version [%s]"
+String RT_Version_Neueste  "Neueste Version [%s]"
+Switch RT_Upgrade          "Upgrade verfügbar"
+
+// ---------- MQTT Event Bus ----------
+Group  gRT_EB_Befehle      "Befehle veröffentlichen"
+Group  gRT_EB_Zustaende    "Zustände veröffentlichen"
+Switch RT_EB_Licht         "Licht (Event Bus)" (gRT_EB_Befehle, gRT_EB_Zustaende)
+Number RT_EB_Temperatur    "Temperatur (Event Bus)" (gRT_EB_Zustaende)
+
+// ---------- Fahrzeit ----------
+Number:Time   RT_Fahrzeit  "Fahrzeit [%d min]" { unit="min" }
+Number:Length RT_Strecke   "Strecke [%.1f km]" { unit="km" }
+
+// ---------- Virtual Outside Light Sensor (mherwege) ----------
+Number:Intensity   RT_Strahlung     "Globalstrahlung [%.0f W/m²]" { unit="W/m²" }
+Number             RT_Bewoelkung    "Bewölkung [%d Okta]"
+Number:Illuminance RT_Lux           "Helligkeit theoretisch [%.0f lx]" { unit="lx" }
+Number:Illuminance RT_Lux_Wolken    "Helligkeit mit Wolken [%.0f lx]" { unit="lx" }
+
+// ---------- Eigene Templates (Teil IV) ----------
+Group   gRT_Fenster_Wohnen   "Fenster Wohnbereich"
+Contact RT_Fenster_Links     "Fenster links"  (gRT_Fenster_Wohnen)
+Contact RT_Fenster_Rechts    "Fenster rechts" (gRT_Fenster_Wohnen)
+Number:Temperature RT_Soll_Wohnen "Solltemperatur Wohnen [%.1f %unit%]" { unit="°C" }
+
+Group:Number gRT_Akkus      "Batteriebetriebene Geräte"
+Number RT_Akku_Rauchmelder  "Rauchmelder Flur [%d %%]"  (gRT_Akkus)
+Number RT_Akku_Tuersensor   "Türsensor [%d %%]"         (gRT_Akkus)
+Number RT_Akku_Thermostat   "Thermostat Bad [%d %%]"    (gRT_Akkus)
+String RT_Akku_Meldung      "Akkus schwach [%s]"
+
+Switch RT_Bewegung_Diele    "Bewegung Diele"
+Switch RT_Licht_Diele       "Licht Diele"

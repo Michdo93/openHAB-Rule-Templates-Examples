@@ -1,0 +1,19 @@
+version: 1
+
+ruleTemplates:
+  rt-platzhalter-roh:
+    label: Platzhalter-Versuch mit String.raw
+    configDescriptions:
+      text:
+        label: Text
+        description: Ein freier Text, der in das Skript eingesetzt wird
+        type: TEXT
+        required: true
+    actions:
+      - id: b
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            const roh = String.raw`{{text}}`;
+            console.info('String.raw: ' + roh);

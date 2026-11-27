@@ -1,0 +1,5 @@
+.env
+openhab.env
+.venv/
+__pycache__/
+*.pyc

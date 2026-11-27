@@ -1,0 +1,128 @@
+version: 1
+
+# Regeln aus den Rule Templates von openhab-rules-tools (Kapitel III)
+# Jede Regel nennt nur das Template und die Werte der Platzhalter.
+rules:
+  rt-debounce:
+    template: ohrt-debounce
+    label: Debounce (Labor)
+    config:
+      debounceGroup: gRT_Debounce
+      namespace: debounce
+      initProxies: true
+
+  rt-tageszeit:
+    template: ohrt-timeSM
+    label: Tageszeit (Labor)
+    config:
+      timeOfDay: RT_Tageszeit
+      timesOfDayGrp: gRT_Tageszeiten
+      namespace: tsm
+
+  rt-kuehlung:
+    template: ohrt-threaholdAlert
+    label: Kühlung überwachen (Labor)
+    config:
+      group: gRT_Kuehlung
+      thresholdState: 8 °C
+      operator: ">"
+      invert: false
+      reschedule: false
+      hysteresis: 1 °C
+      defaultAlertDelay: PT5S
+      defaultRemPeriod: ""
+      namespace: thresholdAlert
+      alertRule: rt-alarm-melden
+      endAlertRule: rt-alarm-melden
+      initAlertRule: ""
+      dndStart: ""
+      dndEnd: ""
+      gkDelay: 0
+      rateLimit: ""
+
+  rt-zaehler:
+    template: ohrt-meterReading
+    label: Zählerstand (Labor)
+    config:
+      meter: RT_Zaehler_Roh
+      total: RT_Zaehler_Gesamt
+
+  rt-impulse:
+    template: ohrt-meterReading
+    label: Impulse (Labor)
+    config:
+      meter: RT_Impulse_Roh
+      total: RT_Impulse_Gesamt
+
+  rt-expire-updater:
+    template: ohrt-expireUpdater
+    label: Expire Updater (Labor)
+    config:
+      hinweis: Template ohne Parameter
+
+  rt-restart-expire:
+    template: ohrt-restartExpire
+    label: Restart Expire (Labor)
+    config:
+      expireState: false
+
+  rt-startverzoegerung:
+    template: ohrt-delayStart
+    label: Delay Start (Labor)
+    config:
+      rules: rt-pruefregel
+      pause: PT30S
+
+  rt-herunterfahren:
+    template: ohrt-lastShutdown
+    label: Letztes Herunterfahren (Labor)
+    config:
+      path: /opt/openhab/userdata/logs
+      item: RT_Letztes_Herunterfahren
+
+  rt-anwesenheit:
+    template: ohrt-presenceSim
+    label: Anwesenheit simulieren (Labor)
+    config:
+      enableSim: RT_Anwesend
+      simItems: gRT_Simulation
+      days: 7
+      minutes: 1
+
+  rt-upgrade:
+    template: ohrt-upgradeCheck
+    label: Upgrade prüfen (Labor)
+    config:
+      curr: RT_Version_Aktuell
+      latest: RT_Version_Neueste
+      up: RT_Upgrade
+
+  rt-eventbus:
+    template: ohrt-mqttEvenBus
+    label: MQTT Event Bus (Labor)
+    config:
+      broker: mqtt:broker:rtbus
+      topicRoot: rt
+      cmd: gRT_EB_Befehle
+      upd: gRT_EB_Zustaende
+      channel: mqtt:broker:rtbus:eventbus
+
+  rt-fahrzeit:
+    template: ohrt-driveTime
+    label: Fahrzeit (Labor)
+    config:
+      region: row
+      startPoint: 48.0507,8.2069
+      destPoint: 48.0939,8.7464
+      timeItem: RT_Fahrzeit
+      distanceItem: RT_Strecke
+
+  rt-lichtsensor:
+    template: mherwege:virtualLightSensor
+    label: Virtueller Lichtsensor (Labor)
+    config:
+      totalRadiation: RT_Strahlung
+      cloudiness: RT_Bewoelkung
+      percent: false
+      lux: RT_Lux
+      weightedLux: RT_Lux_Wolken

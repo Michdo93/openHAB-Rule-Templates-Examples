@@ -1,0 +1,29 @@
+version: 1
+
+# Regeln aus den eigenen Templates (Teil IV)
+rules:
+  rt-wohnen-fenster:
+    template: rt-fenster-heizung
+    label: Wohnbereich – Fenster offen, Heizung absenken
+    config:
+      fenster: gRT_Fenster_Wohnen
+      sollwert: RT_Soll_Wohnen
+      absenkung: 12
+      verzoegerung: 5
+
+  rt-akkus:
+    template: rt-akku-waechter
+    label: Akkus der Sensoren überwachen
+    config:
+      akkus: gRT_Akkus
+      schwelle: 20
+      meldung: RT_Akku_Meldung
+      zeitplan: 0 0 18 * * ? *
+
+  rt-diele-licht:
+    template: rt-licht-nachlauf
+    label: Diele – Licht bei Bewegung
+    config:
+      bewegung: RT_Bewegung_Diele
+      licht: RT_Licht_Diele
+      nachlauf: 6

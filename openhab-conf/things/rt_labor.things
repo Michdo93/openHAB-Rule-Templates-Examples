@@ -1,0 +1,9 @@
+// Eigener Broker-Anschluss für den MQTT Event Bus aus dem Buch "openHAB Rule Templates".
+// Der Kanal "eventbus" löst bei jeder Nachricht unter rt/in/# aus;
+// Topic und Nachricht kommen durch # getrennt an (topic#nachricht).
+Bridge mqtt:broker:rtbus "Event-Bus-Broker" [ host="localhost", port=1883,
+                                              clientID="openhab-rtbus" ] {
+    Channels:
+        Type publishTrigger : eventbus "Event Bus" [ stateTopic="rt/in/#",
+                                                     separator="#" ]
+}

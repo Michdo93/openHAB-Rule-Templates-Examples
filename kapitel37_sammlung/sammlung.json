@@ -1,0 +1,30 @@
+[
+  {
+    "uid": "rt-akku-waechter",
+    "id": "rt-akku-waechter",
+    "type": "automation",
+    "content_type": "application/vnd.openhab.ruletemplate",
+    "title": "Akku-Wächter",
+    "description": "Meldet Geräte, deren Ladestand unter einer Schwelle liegt (Python).",
+    "keywords": "akku,batterie",
+    "author": "Labor Regelungstechnik",
+    "version": "1.0",
+    "compatible_versions": "[5.2.0;5.9.9]",
+    "maturity": "stable",
+    "link": "https://github.com/Michdo93/openHAB-Rule-Templates-Examples",
+    "url": "http://localhost:8765/templates/rt-akku-waechter.yaml"
+  },
+  {
+    "uid": "rt-licht-nachlauf-beta",
+    "id": "rt-licht-nachlauf-beta",
+    "type": "automation",
+    "content_type": "application/vnd.openhab.ruletemplate",
+    "title": "Licht mit Nachlauf (Test)",
+    "description": "Noch in Erprobung, erscheint nur mit showUnstable.",
+    "author": "Labor Regelungstechnik",
+    "version": "0.9",
+    "compatible_versions": "[5.2.0;5.9.9]",
+    "maturity": "beta",
+    "url": "http://localhost:8765/templates/rt-licht-nachlauf.yaml"
+  }
+]

@@ -1,0 +1,78 @@
+version: 1
+
+ruleTemplates:
+  rt-akku-waechter:
+    label: Akku-Wächter
+    description: >-
+      Prüft die Ladestände aller Mitglieder einer Gruppe und schreibt die
+      Geräte unter der Schwelle in ein String-Item. Läuft bei jeder Änderung
+      und zusätzlich nach Zeitplan. Benötigt Python Scripting. Version 1.0
+    tags:
+      - RT-Buch
+      - Version_1.0
+    configDescriptions:
+      akkus:
+        label: Akkugruppe
+        description: Group-Item mit den Ladeständen (Number, 0 bis 100)
+        type: TEXT
+        context: item
+        filterCriteria:
+          - name: type
+            value: Group
+        required: true
+      schwelle:
+        label: Schwelle
+        description: Ab diesem Ladestand (in Prozent) gilt ein Akku als schwach
+        type: INTEGER
+        min: 1
+        max: 99
+        default: "20"
+        required: true
+      meldung:
+        label: Meldungs-Item
+        description: String-Item, das die schwachen Geräte aufnimmt
+        type: TEXT
+        context: item
+        filterCriteria:
+          - name: type
+            value: String
+        required: true
+      zeitplan:
+        label: Zeitplan
+        description: Cron-Ausdruck für die regelmäßige Prüfung
+        type: TEXT
+        context: cronexpression
+        default: 0 0 18 * * ? *
+        required: true
+    triggers:
+      - id: akku_geaendert
+        type: core.GroupStateChangeTrigger
+        config:
+          groupName: "{{akkus}}"
+      - id: zeitplan
+        type: timer.GenericCronTrigger
+        config:
+          cronExpression: "{{zeitplan}}"
+    actions:
+      - id: pruefen
+        type: script.ScriptAction
+        config:
+          type: application/x-python3
+          script: |
+            from openhab import Registry, logger
+
+            AKKUS = "{{akkus}}"
+            SCHWELLE = {{schwelle}}
+            MELDUNG = "{{meldung}}"
+
+            schwach = []
+            for item in Registry.getItem(AKKUS).getMembers():
+                wert = item.getState()
+                if wert is None or str(wert) in ("NULL", "UNDEF"):
+                    continue
+                if wert.floatValue() < SCHWELLE:
+                    schwach.append(f"{item.getLabel()} ({wert.intValue()} %)")
+
+            text = ", ".join(schwach) if schwach else "alle Akkus in Ordnung"
+            logger.info(f"Akku-Prüfung: {text}")
+            Registry.getItem(MELDUNG).postUpdate(text)

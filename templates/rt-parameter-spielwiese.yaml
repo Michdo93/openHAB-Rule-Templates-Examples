@@ -1,0 +1,115 @@
+version: 1
+
+# Zeigt die wichtigsten Parametertypen und Kontexte.
+# Die Regel gibt beim Start nur die eingesetzten Werte aus.
+ruleTemplates:
+  rt-parameter-spielwiese:
+    label: Parameter-Spielwiese
+    description: Probiert Typen, Kontexte, Optionen und Mehrfachauswahl aus.
+    tags:
+      - RT-Buch
+    configDescriptions:
+      text:
+        label: Freier Text
+        type: TEXT
+        default: Hallo
+      ganzzahl:
+        label: Ganzzahl (5 bis 50, Schritt 5)
+        type: INTEGER
+        min: 5
+        max: 50
+        step: 5
+        default: "10"
+      kommazahl:
+        label: Kommazahl
+        type: DECIMAL
+        default: "2.5"
+      schalter:
+        label: Ja oder nein
+        type: BOOLEAN
+        default: "true"
+      item:
+        label: Ein Switch-Item
+        type: TEXT
+        context: item
+        filterCriteria:
+          - name: type
+            value: Switch
+      thing:
+        label: Ein Thing
+        type: TEXT
+        context: thing
+      kanal:
+        label: Ein Trigger-Kanal
+        type: TEXT
+        context: channel
+        filterCriteria:
+          - name: kind
+            value: TRIGGER
+      regeln:
+        label: Mehrere Regeln
+        type: TEXT
+        context: rule
+        multiple: true
+      uhrzeit:
+        label: Uhrzeit
+        type: TEXT
+        context: time
+      cron:
+        label: Zeitplan
+        type: TEXT
+        context: cronexpression
+      ort:
+        label: Ort
+        type: TEXT
+        context: location
+      geheim:
+        label: Passwort
+        type: TEXT
+        context: password
+      farbe:
+        label: Farbe
+        type: TEXT
+        context: color
+      tage:
+        label: Wochentage
+        type: TEXT
+        multiple: true
+        options:
+          - { value: MON, label: Montag }
+          - { value: TUE, label: Dienstag }
+          - { value: WED, label: Mittwoch }
+          - { value: THU, label: Donnerstag }
+          - { value: FRI, label: Freitag }
+          - { value: SAT, label: Samstag }
+          - { value: SUN, label: Sonntag }
+      modus:
+        label: Modus
+        type: TEXT
+        options:
+          - { value: leise, label: Leise }
+          - { value: laut, label: Laut }
+        default: leise
+      experte:
+        label: Nur für Fortgeschrittene
+        type: TEXT
+        advanced: true
+        default: aus
+    actions:
+      - id: ausgeben
+        type: script.ScriptAction
+        config:
+          type: application/javascript
+          script: |
+            const werte = {
+              text: '{{text}}', ganzzahl: {{ganzzahl}}, kommazahl: {{kommazahl}},
+              schalter: {{schalter}}, item: '{{item}}', thing: '{{thing}}',
+              kanal: '{{kanal}}', regeln: '{{regeln}}', uhrzeit: '{{uhrzeit}}',
+              cron: '{{cron}}', ort: '{{ort}}', geheim: '{{geheim}}',
+              farbe: '{{farbe}}', tage: '{{tage}}', modus: '{{modus}}',
+              experte: '{{experte}}'
+            };
+            for (const [k, v] of Object.entries(werte)) {
+              const art = ' (' + typeof v + ')';
+              console.info(k.padEnd(10) + ' = ' + JSON.stringify(v) + art);
+            }
